@@ -15,7 +15,7 @@ if [ ! -f "$abs_file" ] || [ ! -r "$abs_file" ]; then
     exceptions "файл не найден или не читается" 2
 fi
 
-outputName=$(sed -n 's/.*Output:[[:space:]]*//p' "$abs_file" | sed -n '1p')
+outputName=$(sed -n -e 's/^[[:space:]]*[%#/]*[[:space:]]*Output:[[:space:]]*//p' "$abs_file" | sed -n '1p')
 if [ -z "$outputName" ]; then
     exceptions "не найден комментарий Output:" 3
 fi
@@ -39,16 +39,16 @@ cd "$tmpDir" || exceptions "не удалось перейти во времен
 ext="${abs_file##*.}"
 case "$ext" in
     c)
-        cc "$abs_file" -o "$outputName" || exceptions "ошибка C" 6
+        cc "$abs_file" -o "./$outputName" || exceptions "ошибка C" 6
         ;;
     cpp)
-        c++ "$abs_file" -o "$outputName" || exceptions "ошибка C++" 6
+        c++ "$abs_file" -o "./$outputName" || exceptions "ошибка C++" 6
         ;;
     tex)
         baseName=$(basename "$abs_file" .tex)
         pdflatex -interaction=nonstopmode -halt-on-error "$abs_file" >/dev/null \
             || exceptions "ошибка LaTeX" 6
-        mv "$baseName.pdf" "$outputName.pdf" || exceptions "не удалось получить PDF" 7
+        mv "./$baseName.pdf" "./$outputName.pdf" || exceptions "не удалось получить PDF" 7
         outputName="$outputName.pdf"
         ;;
     *)
@@ -56,7 +56,7 @@ case "$ext" in
         ;;
 esac
 
-mv "$outputName" "$src_dir/$outputName" || exceptions "не удалось переместить результат" 7
+mv "./$outputName" "$src_dir/$outputName" || exceptions "не удалось переместить результат" 7
 
 echo "Сборка завершена успешно"
 exit 0
