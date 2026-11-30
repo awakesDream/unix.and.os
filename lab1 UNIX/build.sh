@@ -15,7 +15,7 @@ if [ ! -f "$abs_file" ] || [ ! -r "$abs_file" ]; then
     exceptions "файл не найден или не читается" 2
 fi
 
-outputName=$(sed -n -e 's/^[[:space:]]*[%#/]*[[:space:]]*Output:[[:space:]]*//p' "$abs_file" | sed -n '1p')
+outputName=$(sed -n 's/^[[:space:]]*[%#/]*[[:space:]]*Output:[[:space:]]*//p' "$abs_file" | sed -n '1p' | tr -d '\r')
 if [ -z "$outputName" ]; then
     exceptions "не найден комментарий Output:" 3
 fi
